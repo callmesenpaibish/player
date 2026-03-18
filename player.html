@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Video Player</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    #title {
+      font-size: 14px;
+      color: #aaa;
+      padding: 10px 16px;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    video {
+      width: 100%;
+      max-width: 100vw;
+      max-height: 80vh;
+      background: #000;
+      outline: none;
+    }
+
+    #error {
+      display: none;
+      text-align: center;
+      padding: 32px 16px;
+      color: #ff4444;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    #error a {
+      color: #5b9bd5;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="title">Loading...</div>
+
+  <video
+    id="player"
+    controls
+    autoplay
+    playsinline
+    preload="metadata"
+  ></video>
+
+  <div id="error"></div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    // Telegram Mini App init
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.setHeaderColor('#000000');
+    tg.setBackgroundColor('#000000');
+
+    // Read params from URL: ?url=...&name=...
+    const params   = new URLSearchParams(window.location.search);
+    const videoUrl = params.get('url');
+    const name     = params.get('name') || 'Video';
+
+    const player    = document.getElementById('player');
+    const titleEl   = document.getElementById('title');
+    const errorEl   = document.getElementById('error');
+
+    if (!videoUrl) {
+      showError('No video URL provided.');
+    } else {
+      titleEl.textContent = decodeURIComponent(name);
+      player.src = decodeURIComponent(videoUrl);
+
+      player.onerror = () => {
+        showError(
+          'Could not play this video directly.<br><br>' +
+          'The link may have expired or Terabox is blocking direct playback.<br><br>' +
+          `<a href="${decodeURIComponent(videoUrl)}" target="_blank">Try opening directly ↗</a>`
+        );
+      };
+    }
+
+    function showError(msg) {
+      player.style.display = 'none';
+      titleEl.style.display = 'none';
+      errorEl.innerHTML = msg;
+      errorEl.style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
